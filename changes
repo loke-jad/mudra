@@ -1,0 +1,56 @@
+4/10/26, 5:40 AM
+Finger Cursor With 3D Paint Trail - Google Gemini
+Mudra Desktop Scratchpad
+From WebXR Concept to Universal OS Utility
+1. Core Concept
+The Mudra Desktop Scratchpad is a cross-platform, always-on-top desktop overlay. It allows users to write on physical surfaces using the Mudra Band and injects the recognized text
+directly into whichever OS application currently has focus (e.g., terminal, web browser, Discord).
+It bypasses the physical mouse, ensuring the user's target application never loses focus while they write.
+2. System Requirements
+Operating System: Windows, macOS, or Linux.
+Python: Python 3.x installed.
+Mudra Ecosystem: Mudra Band + Mudra Companion App (iOS/Android) connected to the same Wi-Fi network.
+OS Dependencies: Tesseract OCR engine (Auto-installed by the script).
+Python Dependencies: pytesseract , pillow , pynput , websockets , tkinter (Auto-installed by the script).
+3. Evolution & Feature Changes
+We went through several major architectural and UX iterations to reach the current state:
+Phase 1: Platform Shift
+WebXR to 2D Web: Shifted from a 3D WebXR surface-drawing concept to a 2D web canvas.
+Web to OS Native: Abandoned the browser entirely to create a Python desktop app so the tool could inject text into any application system-wide using pynput .
+Phase 2: OCR & Performance Optimization
+Tesseract.js to Pytesseract: Switched the OCR engine to the Python wrapper for the native Tesseract binary.
+Asynchronous Processing: Moved the OCR processing off the main UI thread ( threading.Thread ) so the visual cursor doesn't freeze while the engine reads the handwriting.
+Image Cropping: Optimized the hidden image sent to Tesseract by restricting it to the DRAW_WIDTH (650px), ignoring the UI button zones to improve recognition speed and accuracy.
+Phase 3: UX & Text Formatting
+Spatial Buttons (No more auto-spaces): Removed the forced auto-space at the end of recognized words. Split the UI into an 80/20 layout, creating physical "zones" on the right side
+of the screen. Hovering over these zones and tapping triggers standard Space or Backspace keystrokes.
+Always-On-Top: Configured the tkinter window to float transparently over other windows ( -topmost ), acting as an overlay.
+Phase 4: Resiliency & Distribution
+https://gemini.google.com/gem/29d975c9c7c0/3e137fa704f2add0
+1/24/10/26, 5:40 AM
+Finger Cursor With 3D Paint Trail - Google Gemini
+Universal Auto-Installer: Wrote a boot-sequence script that checks the OS (Linux, Mac, Windows) and automatically installs Python libraries via pip and system dependencies via
+apt , brew , or winget . Added a specific fallback to install python3-tk on Linux.
+Network Bridging: Added an --ip command-line argument so desktop users (especially on Linux) can connect to the Mudra Companion app running on their phone over local Wi-Fi.
+WebSocket Reconnect: Wrapped the WebSocket client in a while True loop to automatically retry the connection every 3 seconds if the Companion app crashes or hasn't started
+yet.
+4. Current Gesture & Control Mapping
+Hand Movement
+Navigation Signal (X/Y): Steers the cyan tracking cursor on the screen.
+Pressure Signal (0-100%): Acts as the Z-axis. Pressing the finger against a physical desk (pressure > 10%) engages the "ink" and leaves a white trail on the canvas. Thickness scales
+with pressure.
+Gestures (Drawing Zone - Left 80%)
+tap : Triggers OCR, reads the handwritten text, types it natively into the OS active window, and clears the board.
+twist : Clears the drawing board without typing anything.
+double_tap : Presses the Tab key (useful for jumping to the next input field).
+double_twist : Presses Alt+Tab (useful for switching OS windows).
+Gestures (Button Zone - Right 20%)
+tap (Top Right): Presses the Spacebar .
+tap (Bottom Right): Presses the Backspace key.
+5. Usage
+# Run locally (if Companion App is on the same machine)
+python3 mudra_desktop_scratchpad.py
+# Run over Wi-Fi (if Companion App is on a phone)
+python3 mudra_desktop_scratchpad.py --ip <YOUR_PHONE_IP_ADDRESS>
+https://gemini.google.com/gem/29d975c9c7c0/3e137fa704f2add0
+2/2
